@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mattress Promo Calculator | Floor Tool</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .promo-card.active { border: 2px solid #10b981; background: #ecfdf5; }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <div class="max-w-md mx-auto p-4">
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-green-600 to-emerald-600 rounded-xl p-4 mb-4 text-white">
+            <h1 class="text-xl font-bold">🏷️ Promo Calculator</h1>
+            <p class="text-green-100 text-sm">Stack discounts & close more deals</p>
+        </div>
+
+        <!-- Current Promos -->
+        <div class="bg-white rounded-xl p-4 mb-4 shadow-sm">
+            <h2 class="font-semibold text-gray-800 mb-3">🎯 Active Promos</h2>
+            <div class="space-y-2">
+                <label class="flex items-center p-2 border rounded-lg cursor-pointer hover:bg-gray-50">
+                    <input type="checkbox" id="promoMilitary" class="w-4 h-4 text-green-600" onchange="calculate()">
+                    <span class="ml-2 text-sm">Military Discount (10%)</span>
+                </label>
+                <label class="flex items-center p-2 border rounded-lg cursor-pointer hover:bg-gray-50">
+                    <input type="checkbox" id="promoFirstResponder" class="w-4 h-4 text-green-600" onchange="calculate()">
+                    <span class="ml-2 text-sm">First Responder (10%)</span>
+                </label>
+                <label class="flex items-center p-2 border rounded-lg cursor-pointer hover:bg-gray-50">
+                    <input type="checkbox" id="promoSenior" class="w-4 h-4 text-green-600" onchange="calculate()">
+                    <span class="ml-2 text-sm">Senior Discount (10%)</span>
+                </label>
+                <label class="flex items-center p-2 border rounded-lg cursor-pointer hover:bg-gray-50">
+                    <input type="checkbox" id="promoTeacher" class="w-4 h-4 text-green-600" onchange="calculate()">
+                    <span class="ml-2 text-sm">Teacher/Educator (15%)</span>
+                </label>
+                <label class="flex items-center p-2 border rounded-lg cursor-pointer hover:bg-gray-50">
+                    <input type="checkbox" id="promoHealthcare" class="w-4 h-4 text-green-600" onchange="calculate()">
+                    <span class="ml-2 text-sm">Healthcare Worker (15%)</span>
+                </label>
+                <label class="flex items-center p-2 border rounded-lg cursor-pointer hover:bg-gray-50">
+                    <input type="checkbox" id="promoLoyalty" class="w-4 h-4 text-green-600" onchange="calculate()">
+                    <span class="ml-2 text-sm">Loyalty Member (5%)</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- Quick Promo Buttons -->
+        <div class="bg-white rounded-xl p-4 mb-4 shadow-sm">
+            <h2 class="font-semibold text-gray-800 mb-3">⚡ Quick Apply</h2>
+            <div class="grid grid-cols-3 gap-2">
+                <button onclick="applyBundle('newCustomer')" class="p-2 bg-blue-100 hover:bg-blue-200 text-blue-700 rounded-lg text-xs font-medium">New Customer</button>
+                <button onclick="applyBundle('returning')" class="p-2 bg-purple-100 hover:bg-purple-200 text-purple-700 rounded-lg text-xs font-medium">Returning</button>
+                <button onclick="applyBundle('referral')" class="p-2 bg-amber-100 hover:bg-amber-200 text-amber-700 rounded-lg text-xs font-medium">Referral</button>
+            </div>
+        </div>
+
+        <!-- Price Input -->
+        <div class="bg-white rounded-xl p-4 mb-4 shadow-sm">
+            <label class="block text-sm font-medium text-gray-700 mb-2">Mattress Price</label>
+            <div class="relative">
+                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">$</span>
+                <input type="number" id="mattressPrice" value="1999" class="w-full pl-8 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500" oninput="calculate()">
+            </div>
+        </div>
+
+        <!-- Add-ons -->
+        <div class="bg-white rounded-xl p-4 mb-4 shadow-sm">
+            <label class="block text-sm font-medium text-gray-700 mb-2">Add-ons Total</label>
+            <div class="relative">
+                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">$</span>
+                <input type="number" id="addonsPrice" value="0" class="w-full pl-8 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500" oninput="calculate()">
+            </div>
+        </div>
+
+        <!-- Results -->
+        <div class="bg-white rounded-xl p-4 shadow-sm">
+            <h2 class="font-semibold text-gray-800 mb-3">💰 Savings Breakdown</h2>
+            
+            <div class="space-y-2 text-sm">
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Original Price</span>
+                    <span class="font-medium" id="originalPrice">$1,999.00</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Mattress Discount</span>
+                    <span class="font-medium text-green-600" id="mattressDiscount">-$0.00</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Add-ons Discount</span>
+                    <span class="font-medium text-green-600" id="addonsDiscount">-$0.00</span>
+                </div>
+                <div class="flex justify-between border-t pt-2">
+                    <span class="text-gray-800 font-medium">Total Savings</span>
+                    <span class="font-bold text-xl text-green-600" id="totalSavings">$0.00</span>
+                </div>
+                <div class="flex justify-between border-t pt-2">
+                    <span class="text-gray-800 font-medium">Final Price</span>
+                    <span class="font-bold text-xl" id="finalPrice">$1,999.00</span>
+                </div>
+            </div>
+
+            <!-- Savings Percentage -->
+            <div class="mt-4 p-3 bg-green-50 rounded-lg text-center">
+                <span class="text-green-800 font-medium">You Save </span>
+                <span id="savingsPercent" class="text-2xl font-bold text-green-600">0%</span>
+            </div>
+        </div>
+
+        <!-- Closing Scripts -->
+        <div class="bg-white rounded-xl p-4 mt-4 shadow-sm">
+            <h2 class="font-semibold text-gray-800 mb-3">🗣️ Closing Scripts</h2>
+            <div class="space-y-2">
+                <button onclick="showScript('savings')" class="w-full text-left p-2 bg-green-50 hover:bg-green-100 rounded-lg text-sm transition">
+                    "You're saving $X today — that's huge!"
+                </button>
+                <button onclick="showScript('stack')" class="w-full text-left p-2 bg-blue-50 hover:bg-blue-100 rounded-lg text-sm transition">
+                    "Let me stack all your discounts..."
+                </button>
+                <button onclick="showScript('actnow')" class="w-full text-left p-2 bg-amber-50 hover:bg-amber-100 rounded-lg text-sm transition">
+                    "This promo ends soon — let's lock it in!"
+                </button>
+            </div>
+            <div id="scriptDisplay" class="mt-3 p-3 bg-gray-100 rounded-lg text-sm text-gray-700 hidden"></div>
+        </div>
+
+        <!-- Promo Stacking Rules -->
+        <div class="bg-white rounded-xl p-4 mt-4 shadow-sm">
+            <h2 class="font-semibold text-gray-800 mb-3">📋 Promo Rules</h2>
+            <div class="space-y-2 text-xs text-gray-600">
+                <p>• One 10% discount + one 15% discount can be combined</p>
+                <p>• Loyalty (5%) stacks with any other discount</p>
+                <p>• Cannot combine two 15% discounts</p>
+                <p>• Maximum total discount: 25%</p>
+            </div>
+        </div>
+
+        <!-- $1M Goal Impact -->
+        <div class="bg-white rounded-xl p-4 mt-4 shadow-sm">
+            <h2 class="font-semibold text-gray-800 mb-3">🎯 $1M Goal Impact</h2>
+            <div class="space-y-2 text-sm">
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Sale Value:</span>
+                    <span class="font-medium" id="saleValue">$1,999</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Est. Commission (5%):</span>
+                    <span class="font-medium text-green-600" id="estCommission">$100</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const PROMO_RATES = {
+            promoMilitary: 0.10,
+            promoFirstResponder: 0.10,
+            promoSenior: 0.10,
+            promoTeacher: 0.15,
+            promoHealthcare: 0.15,
+            promoLoyalty: 0.05
+        };
+
+        const BUNDLES = {
+            newCustomer: ['promoLoyalty'],
+            returning: ['promoLoyalty'],
+            referral: ['promoLoyalty']
+        };
+
+        function applyBundle(bundle) {
+            // Clear all
+            Object.keys(PROMO_RATES).forEach(id => {
+                document.getElementById(id).checked = false;
+            });
+            
+            // Apply bundle
+            if (BUNDLES[bundle]) {
+                BUNDLES[bundle].forEach(id => {
+                    document.getElementById(id).checked = true;
+                });
+            }
+            
+            calculate();
+        }
+
+        function calculate() {
+            const price = parseFloat(document.getElementById('mattressPrice').value) || 0;
+            const addons = parseFloat(document.getElementById('addonsPrice').value) || 0;
+            const originalTotal = price + addons;
+
+            // Get active promos
+            let mattressDiscounts = [];
+            let addonsDiscounts = [];
+            
+            Object.keys(PROMO_RATES).forEach(id => {
+                if (document.getElementById(id).checked) {
+                    const rate = PROMO_RATES[id];
+                    if (rate <= 0.10) {
+                        mattressDiscounts.push({id, rate});
+                    } else {
+                        addonsDiscounts.push({id, rate});
+                    }
+                }
+            });
+
+            // Calculate mattress discount (stack one 10% + one 15% max)
+            let mattressDiscountAmount = 0;
+            const tenPercent = mattressDiscounts.filter(d => d.rate === 0.10);
+            const fifteenPercent = mattressDiscounts.filter(d => d.rate === 0.15);
+            
+            if (fifteenPercent.length > 0) {
+                mattressDiscountAmount = price * fifteenPercent[0].rate;
+                if (tenPercent.length > 0) {
+                    mattressDiscountAmount += price * tenPercent[0].rate;
+                }
+            } else if (tenPercent.length > 0) {
+                mattressDiscountAmount = price * tenPercent[0].rate;
+            }
+
+            // Add-ons get loyalty discount stacked (5%)
+            let addonsDiscountAmount = 0;
+            if (document.getElementById('promoLoyalty').checked) {
+                addonsDiscountAmount = addons * 0.05;
+            }
+
+            // Cap at 25%
+            const totalDiscount = mattressDiscountAmount + addonsDiscountAmount;
+            const maxDiscount = originalTotal * 0.25;
+            const finalDiscount = Math.min(totalDiscount, maxDiscount);
+            
+            const finalPrice = originalTotal - finalDiscount;
+
+            // Update display
+            document.getElementById('originalPrice').textContent = '$' + originalTotal.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            document.getElementById('mattressDiscount').textContent = '-$' + mattressDiscountAmount.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            document.getElementById('addonsDiscount').textContent = '-$' + addonsDiscountAmount.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            document.getElementById('totalSavings').textContent = '$' + finalDiscount.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            document.getElementById('finalPrice').textContent = '$' + finalPrice.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            
+            const savingsPercent = originalTotal > 0 ? (finalDiscount / originalTotal * 100) : 0;
+            document.getElementById('savingsPercent').textContent = savingsPercent.toFixed(0) + '%';
+
+            // $1M impact
+            document.getElementById('saleValue').textContent = '$' + finalPrice.toLocaleString();
+            document.getElementById('estCommission').textContent = '$' + (finalPrice * 0.05).toFixed(0);
+        }
+
+        function showScript(type) {
+            const savings = document.getElementById('totalSavings').textContent;
+            const scripts = {
+                savings: `You're saving ${savings} today — that's hundreds of dollars! Plus you get the 120-night trial to make sure it's perfect.`,
+                stack: `Let me stack all your discounts for you. With your ${document.getElementById('promoLoyalty').checked ? 'loyalty discount' : 'eligible discounts'}, you're getting the best price possible.`,
+                actnow: `This promotion won't last forever — let's lock in your savings today! With free delivery and the 120-night trial, you've got nothing to lose.`
+            };
+            const display = document.getElementById('scriptDisplay');
+            display.textContent = scripts[type];
+            display.classList.remove('hidden');
+        }
+
+        // Initialize
+        calculate();
+    </script>
+</body>
+</html>
